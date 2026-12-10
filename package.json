@@ -1,0 +1,32 @@
+{
+  "name": "skill-safety-lint",
+  "version": "0.1.0",
+  "description": "Static safety linter for Agent Skills (SKILL.md folders): hidden characters, injection phrasing, data exfiltration, remote execution, leaked secrets. Text, JSON and SARIF output.",
+  "license": "MIT",
+  "author": "Ashutosh Mishra",
+  "type": "module",
+  "bin": { "skill-safety-lint": "dist/cli.js" },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./core": { "types": "./dist/core.d.ts", "import": "./dist/core.js" }
+  },
+  "files": ["dist", "README.md", "LICENSE", "CHANGELOG.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test",
+    "prepublishOnly": "npm run check"
+  },
+  "dependencies": { "yaml": "^2.6.0" },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

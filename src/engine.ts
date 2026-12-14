@@ -1,5 +1,5 @@
-import { RULES, helpUri } from "./rules/index.js";
-import { globToRegExp } from "./text.js";
+import { RULES, helpUri } from "./rules/index.ts";
+import { globToRegExp } from "./text.ts";
 import {
   DEFAULT_CONFIG, ToolError, severityRank,
   type AllowEntry, type AllowedFinding, type Config, type Finding, type Report,

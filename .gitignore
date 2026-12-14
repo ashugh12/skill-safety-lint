@@ -1,0 +1,5 @@
+*.sarif 
+node_modules/
+dist/
+demo/
+.corpus/

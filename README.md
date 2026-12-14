@@ -2,71 +2,61 @@
 
 Static safety linter for Agent Skills: folders that contain a `SKILL.md`. It checks hidden characters, prompt-injection phrasing, data exfiltration, remote execution, leaked secrets, undeclared network or shell use, mutable remote instructions, and oversized instruction files.
 
-Requires Node.js 20 or newer.
-
-## Setup
-
-```bash
-npm install
-npm run build
-```
-
-`npm run build` compiles `src/` to `dist/`. The `skills/` directory holds 20 real skill folders from [anthropics/skills](https://github.com/anthropics/skills) (see `skills/SOURCES.md`).
+Requires Node.js 20 or newer. Source and issues: [github.com/ashugh12/skill-safety-lint](https://github.com/ashugh12/skill-safety-lint).
 
 ## Command line
 
 Scan one skill:
 
 ```bash
-node dist/cli.js path/to/skill
+npx skill-safety-lint path/to/skill
 ```
 
 Scan a folder of skills:
 
 ```bash
-node dist/cli.js skills/
+npx skill-safety-lint path/to/skills/
 ```
 
 Fail on warnings too:
 
 ```bash
-node dist/cli.js skills/ --fail-on warning
+npx skill-safety-lint path/to/skills/ --fail-on warning
 ```
 
 JSON output:
 
 ```bash
-node dist/cli.js skills/ --format json
+npx skill-safety-lint path/to/skills/ --format json
 ```
 
 SARIF for GitHub code scanning:
 
 ```bash
-node dist/cli.js skills/ -f sarif -o results.sarif
+npx skill-safety-lint path/to/skills/ -f sarif -o results.sarif
 ```
 
 List the rules:
 
 ```bash
-node dist/cli.js rules
+npx skill-safety-lint rules
 ```
 
 Explain one rule:
 
 ```bash
-node dist/cli.js explain SL004
+npx skill-safety-lint explain SL004
 ```
 
-Type-check, build, and run all tests, then pack the `.tgz`:
-
-```bash
-npm run check
-npm pack
-```
-
-`npm run check` runs the typecheck and the tests. The test script builds `dist/` first. `npm pack` writes `skill-safety-lint-0.1.0.tgz`.
+Install it in a project with `npm install --save-dev skill-safety-lint`, or install the command for every folder with `npm install -g skill-safety-lint`. After that, the same commands work as `skill-safety-lint` without `npx`.
 
 Exit codes: `0` when nothing meets `--fail-on`, `1` when a finding does, `2` when the tool cannot run. The default `--fail-on` is `error`, so warnings and info do not fail the run.
+
+This repository includes 20 real skill folders from [anthropics/skills](https://github.com/anthropics/skills) under `skills/` (see `skills/SOURCES.md`). From a clone:
+
+```bash
+npx skill-safety-lint skills/
+```
 
 The skills in `skills/` are:
 
@@ -77,9 +67,7 @@ The skills in `skills/` are:
 A skill is a folder whose instructions live in `SKILL.md`. Point the loader at that folder, or at a parent directory that contains one or more skill folders.
 
 ```js
-import { loadSkills } from "./dist/loader.js";
-import { lintSkills, shouldFail } from "./dist/engine.js";
-import { findConfig, loadConfigFile } from "./dist/config.js";
+import { loadSkills, lintSkills, shouldFail, findConfig, loadConfigFile } from "skill-safety-lint";
 
 const skills = loadSkills(process.argv[2] ?? ".");
 const configPath = findConfig(process.cwd());
@@ -106,7 +94,7 @@ Each finding has `ruleId`, `severity` (`error`, `warning`, or `info`), `file`, o
 
 `shouldFail(report, failOn)` is true when any finding is at least as severe as `failOn`. `failOn` is `error`, `warning`, `info`, or `never`. The default is `error`, so warnings and info do not fail the run.
 
-Bad paths and invalid config throw `ToolError` (from `./dist/types.js`).
+Bad paths and invalid config throw `ToolError`, exported from `skill-safety-lint`.
 
 ## Skill folder
 
@@ -178,9 +166,17 @@ Unknown keys, unknown rule ids, and a missing reason throw `ToolError` from `val
 | SL008 | mutable-references | warning | The skill tells the agent to fetch a URL and then follow it. A URL pinned to a full commit hash is allowed. |
 | SL009 | size | info | `SKILL.md` over 500 lines, or a prose file over 100 kB. |
 
-`RULES` and `findRule(idOrName)` are exported from `./dist/rules/index.js`. `findRule` accepts an id (`SL005`) or a name (`remote-execution`).
+`RULES` and `findRule(idOrName)` are exported from `skill-safety-lint`. `findRule` accepts an id (`SL005`) or a name (`remote-execution`).
 
 ## Development
+
+Clone the repository, then build and run the CLI from `dist/`:
+
+```bash
+npm install
+npm run build
+node dist/cli.js path/to/skill
+```
 
 ```bash
 npm run typecheck   # tsc --noEmit

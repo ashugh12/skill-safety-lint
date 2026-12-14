@@ -91,4 +91,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm pack --dry-run | grep -q dist/cli.js
+      - run: npm pack --dry-run --json | grep -q dist/cli.js

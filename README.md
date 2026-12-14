@@ -4,6 +4,34 @@ Static safety linter for Agent Skills: folders that contain a `SKILL.md`. It che
 
 Requires Node.js 20 or newer. Source and issues: [github.com/ashugh12/skill-safety-lint](https://github.com/ashugh12/skill-safety-lint).
 
+## Install
+
+Run it once without adding it to a project:
+
+```bash
+npx skill-safety-lint path/to/skill
+```
+
+Or install the command:
+
+```bash
+npm install -g skill-safety-lint
+skill-safety-lint path/to/skill
+```
+
+Or add it to a project and call it from code:
+
+```bash
+npm install skill-safety-lint
+```
+
+```js
+import { loadSkills, lintSkills, shouldFail } from "skill-safety-lint";
+
+const report = lintSkills(loadSkills("path/to/skill"));
+if (shouldFail(report, "error")) process.exitCode = 1;
+```
+
 ## Command line
 
 Scan one skill:

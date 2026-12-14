@@ -11,9 +11,68 @@ npm install
 npm run build
 ```
 
-`npm run build` compiles `src/` to `dist/`. Import the built modules from this repository.
+`npm run build` compiles `src/` to `dist/`. The `skills/` directory holds 20 real skill folders from [anthropics/skills](https://github.com/anthropics/skills) (see `skills/SOURCES.md`).
 
-## Lint a skill
+## Command line
+
+Scan one skill:
+
+```bash
+node dist/cli.js path/to/skill
+```
+
+Scan a folder of skills:
+
+```bash
+node dist/cli.js skills/
+```
+
+Fail on warnings too:
+
+```bash
+node dist/cli.js skills/ --fail-on warning
+```
+
+JSON output:
+
+```bash
+node dist/cli.js skills/ --format json
+```
+
+SARIF for GitHub code scanning:
+
+```bash
+node dist/cli.js skills/ -f sarif -o results.sarif
+```
+
+List the rules:
+
+```bash
+node dist/cli.js rules
+```
+
+Explain one rule:
+
+```bash
+node dist/cli.js explain SL004
+```
+
+Type-check, build, and run all tests, then pack the `.tgz`:
+
+```bash
+npm run check
+npm pack
+```
+
+`npm run check` runs the typecheck and the tests. The test script builds `dist/` first. `npm pack` writes `skill-safety-lint-0.1.0.tgz`.
+
+Exit codes: `0` when nothing meets `--fail-on`, `1` when a finding does, `2` when the tool cannot run. The default `--fail-on` is `error`, so warnings and info do not fail the run.
+
+The skills in `skills/` are:
+
+`academy-guide`, `algorithmic-art`, `brand-guidelines`, `canvas-design`, `claude-api`, `discernment-nudge`, `doc-coauthoring`, `docx`, `frontend-design`, `internal-comms`, `mcp-builder`, `pdf`, `pptx`, `skill-creator`, `slack-gif-creator`, `template`, `theme-factory`, `web-artifacts-builder`, `webapp-testing`, `xlsx`.
+
+## Use it from code
 
 A skill is a folder whose instructions live in `SKILL.md`. Point the loader at that folder, or at a parent directory that contains one or more skill folders.
 
@@ -39,12 +98,6 @@ for (const result of report.results) {
 if (shouldFail(report, config?.failOn ?? "error")) {
   process.exitCode = 1;
 }
-```
-
-Run it with:
-
-```bash
-node --input-type=module lint-skill.mjs ./path/to/skill
 ```
 
 `loadSkill(root)` loads one folder. `loadSkills(target)` finds every nested folder that contains `SKILL.md` and loads each one. `discoverSkills(target)` returns those folder paths without reading file contents.
@@ -132,5 +185,6 @@ Unknown keys, unknown rule ids, and a missing reason throw `ToolError` from `val
 ```bash
 npm run typecheck   # tsc --noEmit
 npm test            # builds, then runs vitest
-npm run check       # typecheck and test
+npm run check       # typecheck, build, and test
+npm pack            # write skill-safety-lint-0.1.0.tgz
 ```

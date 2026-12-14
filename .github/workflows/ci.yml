@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  test:
+    name: test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  cli:
+    name: cli
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: version, help, and rules
+        run: |
+          node dist/cli.js --version | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+          node dist/cli.js --help >/dev/null
+          node dist/cli.js rules | grep -q SL005
+          node dist/cli.js explain SL005 | grep -q remote-execution
+      - name: clean skill exits 0
+        run: node dist/cli.js test/fixtures/clean
+      - name: remote execution exits 1
+        run: |
+          set +e
+          node dist/cli.js test/fixtures/remote-exec
+          status=$?
+          set -e
+          [ "$status" -eq 1 ]
+      - name: json and sarif include the finding
+        run: |
+          node dist/cli.js --fail-on never --format json test/fixtures/remote-exec | grep -q SL005
+          node dist/cli.js --fail-on never --format sarif -o report.sarif test/fixtures/remote-exec
+          grep -q SL005 report.sarif
+      - name: invalid config exits 2
+        run: |
+          set +e
+          node dist/cli.js --config test/fixtures/bad-config.json test/fixtures/clean
+          status=$?
+          set -e
+          [ "$status" -eq 2 ]
+
+  pack:
+    name: pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm pack --dry-run | grep -q dist/cli.js
